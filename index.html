@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Văn Phòng Kế Toán Chibi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: cartoon office scene (customer at the counter + dialogue box) beside a paperwork desk (chứng từ + bảng định khoản). Thick ink outlines + hard shadows = cartoon look. Single deliberate light pastel world. */
+:root{
+  --bg:#F3ECFF; --bg-dot:#E4D8FA;
+  --ink:#3B2F4A; --ink-soft:#6E6080; --card:#FFFFFF;
+  --wall:#FFF1DC; --floor:#E8C9A4; --wood:#D19A66; --wood-d:#A86F42;
+  --mint:#7FD8BE; --mint-d:#2E9E80; --pink:#FF9EB5; --pink-d:#D9587C;
+  --sky:#A8D8FF; --sun:#FFD166; --sun-d:#E0A526; --lilac:#C9B6F2;
+  --paper:#FFFDF6; --rule:#EADFCB; --ok:#2E9E6B; --bad:#E14B5A;
+  --f-display:"Baloo 2","Nunito",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-hand:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;
+  --r:22px; --line:3px solid var(--ink); --drop:0 5px 0 var(--ink);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);background-image:radial-gradient(var(--bg-dot) 2px,transparent 2.5px);background-size:22px 22px;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink-d);outline-offset:2px}
+.wrap{padding-inline:16px;padding-block:14px 40px;max-width:1260px;margin:0 auto}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:16px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1;margin-right:auto}
+.logo-badge{width:42px;height:42px;border:var(--line);border-radius:14px;background:var(--sun);display:grid;place-items:center;box-shadow:0 3px 0 var(--ink);font-size:20px}
+.logo small{display:block;font-family:var(--f-body);font-weight:700;font-size:12px;color:var(--ink-soft);letter-spacing:.04em}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:var(--line);border-radius:999px;padding:4px 12px;font-weight:800;box-shadow:0 3px 0 var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.coin{width:18px;height:18px;border-radius:50%;background:var(--sun);border:2px solid var(--ink);display:inline-grid;place-items:center;font-size:10px;font-weight:900;line-height:1}
+.hearts{letter-spacing:1px;color:var(--pink-d)}
+.hearts i{font-style:normal;color:#D8CDE6}
+.btn{border:var(--line);border-radius:14px;background:var(--card);padding:8px 14px;font-weight:800;box-shadow:var(--drop);transition:transform .08s, box-shadow .08s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--mint)}
+.btn.pink{background:var(--pink)}
+.btn.sun{background:var(--sun)}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Title */
+.title-card{background:var(--card);border:var(--line);border-radius:32px;box-shadow:0 8px 0 var(--ink);overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.title-art{background:linear-gradient(var(--wall) 0 70%,var(--floor) 70%);position:relative;min-height:340px;border-right:var(--line);overflow:hidden}
+.title-art .lineup{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;align-items:flex-end}
+.title-art .lineup svg{width:110px;height:auto;margin:0 -14px;animation:bob 2.2s ease-in-out infinite}
+.title-art .lineup svg:nth-child(2){width:130px;animation-delay:.3s}
+.title-art .lineup svg:nth-child(3){width:150px;animation-delay:.6s;z-index:2}
+.title-art .lineup svg:nth-child(4){width:130px;animation-delay:.9s}
+.title-art .lineup svg:nth-child(5){width:110px;animation-delay:1.2s}
+.title-body{padding:28px 28px 30px;display:flex;flex-direction:column;gap:14px}
+.title-body h1{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,5vw,54px);line-height:.95;margin:0;text-wrap:balance}
+.title-body h1 span{color:var(--pink-d)}
+.title-body p{margin:0;color:var(--ink-soft);max-width:52ch}
+.steps{display:grid;gap:8px;margin:4px 0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start}
+.steps b.n{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:var(--sky);display:grid;place-items:center;font-size:13px}
+.field{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.field input[type=text]{border:var(--line);border-radius:12px;padding:7px 12px;width:200px;max-width:100%;background:var(--paper)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--mint-d)}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.daybtn{border:var(--line);border-radius:18px;background:var(--paper);padding:10px 10px 12px;text-align:left;box-shadow:var(--drop);display:flex;flex-direction:column;gap:2px;min-width:0}
+.daybtn b{font-family:var(--f-display);font-size:18px;line-height:1.1}
+.daybtn small{color:var(--ink-soft);font-weight:700;line-height:1.25}
+.daybtn .st{color:var(--sun-d);letter-spacing:2px;font-size:15px}
+.daybtn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:0 2px 0 var(--ink)}
+.daybtn:not([disabled]):hover{background:#FFF6D8}
+
+/* Work layout */
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:18px;align-items:start}
+.stage{background:var(--card);border:var(--line);border-radius:28px;box-shadow:0 7px 0 var(--ink);overflow:hidden}
+.scene{position:relative;height:340px;background:linear-gradient(var(--wall) 0 64%,var(--floor) 64%);overflow:hidden;border-bottom:var(--line)}
+.scene::before{content:"";position:absolute;left:0;right:0;top:64%;height:3px;background:var(--wood-d);opacity:.5}
+.win{position:absolute;top:26px;left:22px;width:118px;height:86px;border:var(--line);border-radius:16px;background:linear-gradient(var(--sky),#D8EFFF);overflow:hidden}
+.win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--ink);transform:translateX(-50%)}
+.cloud{position:absolute;top:22px;left:-40px;width:44px;height:16px;background:#fff;border-radius:20px;box-shadow:16px -8px 0 2px #fff,30px 0 0 0 #fff;animation:cloud 18s linear infinite}
+.clock{position:absolute;top:24px;left:50%;transform:translateX(-50%);width:52px;height:52px;border:var(--line);border-radius:50%;background:#fff}
+.clock i{position:absolute;left:50%;bottom:50%;width:3px;background:var(--ink);transform-origin:bottom center;border-radius:2px}
+.clock .h{height:13px;transform:translateX(-50%) rotate(var(--hr,300deg))}
+.clock .m{height:18px;transform:translateX(-50%) rotate(var(--mn,60deg));animation:spin 60s linear infinite}
+.shelf{position:absolute;top:30px;right:20px;width:130px;display:flex;flex-direction:column;gap:0}
+.shelf .row{display:flex;align-items:flex-end;gap:3px;height:48px;border-bottom:5px solid var(--wood-d);padding:0 6px}
+.shelf .row span{width:14px;border:2px solid var(--ink);border-radius:3px 3px 0 0;position:relative}
+.shelf .row span::after{content:"";position:absolute;left:2px;right:2px;top:7px;height:5px;background:#fff;border-radius:2px;opacity:.85}
+.plant{position:absolute;left:24px;bottom:96px;width:44px;height:40px;background:var(--pink);border:var(--line);border-radius:4px 4px 14px 14px}
+.plant::before{content:"";position:absolute;bottom:34px;left:-6px;width:24px;height:36px;background:var(--mint);border:var(--line);border-radius:50% 0 50% 0;transform:rotate(-20deg)}
+.plant::after{content:"";position:absolute;bottom:34px;right:-6px;width:24px;height:40px;background:var(--mint);border:var(--line);border-radius:0 50% 0 50%;transform:rotate(18deg)}
+.cust{position:absolute;bottom:62px;left:50%;width:190px;transform:translateX(-50%);transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .5s}
+.cust svg{width:100%;height:auto;display:block;animation:bob 2.4s ease-in-out infinite;transform-origin:bottom center}
+.cust.enter{transform:translateX(160%);opacity:0}
+.cust.leave{transform:translateX(-260%);opacity:0;transition:transform .8s ease-in,opacity .8s}
+.counter{position:absolute;left:0;right:0;bottom:0;height:86px;background:linear-gradient(var(--wood) 0 18px,var(--wood-d) 18px 22px,var(--wood) 22px);border-top:var(--line)}
+.counter::before{content:"";position:absolute;inset:30px 18px 12px;border:3px dashed rgba(59,47,74,.18);border-radius:12px}
+.nameplate{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:var(--paper);border:var(--line);border-radius:10px;padding:2px 12px;font-family:var(--f-display);font-weight:800;font-size:14px;white-space:nowrap}
+.me{position:absolute;right:14px;bottom:8px;width:84px}
+.me svg{width:100%;height:auto;display:block}
+.bell{position:absolute;left:22px;bottom:62px;width:34px;height:22px;background:var(--sun);border:var(--line);border-radius:18px 18px 4px 4px}
+.bell::after{content:"";position:absolute;left:50%;top:-8px;width:8px;height:8px;background:var(--ink);border-radius:50%;transform:translateX(-50%)}
+.pat{position:absolute;top:126px;left:16px;display:flex;align-items:center;gap:6px;background:var(--card);border:var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:12px;font-weight:800}
+.pat .bar{width:86px;height:10px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#F1E9F7}
+.pat .bar i{display:block;height:100%;background:var(--mint);transition:width .2s linear,background .3s}
+.queue{position:absolute;top:126px;right:16px;display:flex;gap:5px;background:var(--card);border:var(--line);border-radius:999px;padding:5px 9px}
+.queue i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.queue i.done{background:var(--mint)}
+.queue i.half{background:var(--sun)}
+.queue i.fail{background:var(--pink)}
+.queue i.now{background:var(--lilac);transform:scale(1.25)}
+.dialog{padding:14px 18px 18px;position:relative}
+.nametag{display:inline-block;background:var(--pink);border:var(--line);border-radius:12px;padding:1px 12px;font-family:var(--f-display);font-weight:800;font-size:15px;margin-top:-30px;position:relative;box-shadow:0 3px 0 var(--ink)}
+.nametag small{font-family:var(--f-body);font-weight:700;font-size:12px}
+.dialog p{margin:8px 0 0;font-size:16px;line-height:1.55;min-height:4.6em}
+.dialog .typing::after{content:"▌";animation:blink 1s steps(1) infinite;color:var(--pink-d)}
+
+.desk{display:flex;flex-direction:column;gap:16px;min-width:0}
+.doc{position:relative;background:var(--paper);border:var(--line);border-radius:6px 6px 18px 6px;box-shadow:var(--drop);padding:16px 18px 14px;transform:rotate(-.6deg);background-image:linear-gradient(transparent 27px,var(--rule) 28px);background-size:100% 28px;background-position:0 6px}
+.doc-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--ink-soft);line-height:1.35;background:var(--paper)}
+.doc-head b{display:block;color:var(--ink);font-size:13px}
+.doc-head .no{text-align:right}
+.doc h3{font-family:var(--f-display);font-weight:800;text-align:center;font-size:20px;letter-spacing:.06em;margin:8px 0 2px;line-height:1.2;text-wrap:balance}
+.doc .sub{text-align:center;font-size:12px;color:var(--ink-soft);margin:0 0 8px}
+.doc .desc{font-family:var(--f-hand);font-size:19px;line-height:28px;margin:0 0 6px}
+.figs{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--paper)}
+.figs td{border:2px solid var(--ink);padding:4px 8px;font-size:14px}
+.figs td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.figs tr.tot td{background:#FFF3C9}
+.signs{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft);margin-top:10px;gap:6px;text-align:center}
+.signs span{flex:1}
+.signs span em{display:block;font-family:var(--f-hand);font-style:normal;font-size:16px;color:#4A63B8}
+.stamp{position:absolute;right:22px;top:46px;border:4px double var(--bad);color:var(--bad);border-radius:50%;width:104px;height:104px;display:grid;place-items:center;text-align:center;font-family:var(--f-display);font-weight:800;font-size:15px;line-height:1.05;transform:rotate(-16deg) scale(1);opacity:.85;animation:stamp .35s cubic-bezier(.2,1.6,.4,1) both;background:rgba(255,253,246,.35)}
+
+.journal{background:var(--card);border:var(--line);border-radius:var(--r);box-shadow:var(--drop);padding:14px 16px 16px}
+.j-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.j-head h3{font-family:var(--f-display);font-weight:800;font-size:20px;margin:0;line-height:1.1}
+.j-head p{margin:0;font-size:12px;color:var(--ink-soft)}
+.scale{width:96px;flex:none}
+.scale svg{width:100%;height:auto;display:block}
+.scale .beam{transition:transform .4s cubic-bezier(.3,1.5,.5,1);transform-origin:48px 20px}
+.rows{display:flex;flex-direction:column;gap:8px;margin:12px 0 10px}
+.jrow{display:grid;grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 32px;gap:6px;align-items:center;position:relative;transition:margin .2s}
+.jrow.C{margin-left:26px}
+.side{border:2px solid var(--ink);border-radius:10px;padding:5px 0;font-weight:900;font-size:13px}
+.jrow.N .side{background:var(--sky)}
+.jrow.C .side{background:var(--pink)}
+.jrow select,.jrow input{width:100%;min-width:0;border:2px solid var(--ink);border-radius:10px;padding:5px 6px;background:var(--paper);font-size:13px;font-weight:700}
+.jrow select.amt{font-variant-numeric:tabular-nums}
+.x{border:2px solid var(--ink);border-radius:10px;background:#fff;height:32px;font-weight:900}
+.jrow .mark{position:absolute;left:-22px;top:6px;font-weight:900;font-size:16px}
+.jrow.C .mark{left:-22px}
+.jrow.ok select{border-color:var(--ok);background:#E7F8EF}
+.jrow.bad select{border-color:var(--bad);background:#FDE8EA}
+.jrow.amtbad select.amt{border-color:var(--sun-d);background:#FFF4D6}
+.j-add{display:flex;gap:8px;flex-wrap:wrap}
+.j-tot{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;font-variant-numeric:tabular-nums}
+.j-tot div{flex:1;min-width:140px;border:2px dashed var(--ink-soft);border-radius:12px;padding:5px 10px;font-size:13px;color:var(--ink-soft);font-weight:700}
+.j-tot b{display:block;color:var(--ink);font-size:17px}
+.j-act{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.j-act .btn.pri{font-size:17px;padding:8px 22px}
+.hintbox{margin-top:10px;background:#FFF6D8;border:2px solid var(--sun-d);border-radius:12px;padding:8px 12px;font-size:14px}
+.hintbox:empty{display:none}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(59,47,74,.45);display:grid;place-items:center;padding:16px;z-index:50;overflow:auto}
+.sheet{background:var(--card);border:var(--line);border-radius:28px;box-shadow:0 8px 0 var(--ink);width:min(560px,100%);padding:22px 22px 20px;animation:pop .35s cubic-bezier(.2,1.5,.4,1) both;max-height:calc(100vh - 32px);overflow:auto}
+.sheet h2{font-family:var(--f-display);font-weight:800;font-size:28px;margin:0 0 4px;line-height:1.1;text-wrap:balance}
+.sheet p{margin:6px 0}
+.sheet .row-btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.entry{font-variant-numeric:tabular-nums;background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
+.entry div{display:flex;justify-content:space-between;gap:12px}
+.entry div.c{padding-left:26px}
+.entry div span:last-child{font-weight:800;white-space:nowrap}
+.why{background:#EAF8F3;border:2px solid var(--mint-d);border-radius:14px;padding:10px 14px;font-size:14px}
+.why b{color:var(--mint-d)}
+.banner{display:inline-block;border:var(--line);border-radius:12px;padding:0 10px;font-family:var(--f-display);font-weight:800;margin-bottom:6px}
+.banner.ok{background:var(--mint)}
+.banner.bad{background:var(--pink)}
+.banner.info{background:var(--sun)}
+
+/* accounts drawer */
+.accgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
+.accgrp{border:2px solid var(--ink);border-radius:14px;padding:8px 10px;background:var(--paper)}
+.accgrp h4{margin:0 0 4px;font-family:var(--f-display);font-size:15px;line-height:1.2}
+.accgrp h4 small{display:block;font-family:var(--f-body);font-size:11px;color:var(--ink-soft);font-weight:700}
+.accgrp div{font-size:13px;display:flex;gap:8px}
+.accgrp div b{min-width:38px;font-variant-numeric:tabular-nums}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;font-size:13px}
+.rules div{border:2px solid var(--ink);border-radius:12px;padding:6px 10px}
+
+/* recon + summary */
+.panel{background:var(--card);border:var(--line);border-radius:28px;box-shadow:0 7px 0 var(--ink);padding:20px}
+.panel h2{font-family:var(--f-display);font-weight:800;font-size:28px;margin:0;line-height:1.1}
+.panel .lead{color:var(--ink-soft);margin:4px 0 14px;max-width:70ch}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ledger{border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--paper);min-width:0}
+.ledger h4{margin:0;padding:8px 12px;font-family:var(--f-display);font-size:16px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.ledger.bank h4{background:var(--sky)}
+.ledger.book h4{background:var(--sun)}
+.ledger .scroll{overflow-x:auto}
+.ledger table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.ledger td,.ledger th{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:left}
+.ledger td.n,.ledger th.n{text-align:right;white-space:nowrap}
+.ledger tr.pick{cursor:pointer}
+.ledger tr.pick:hover td{background:#FFF6D8}
+.ledger tr.hit td{background:#FDE8EA}
+.ledger tr.found td{background:#E7F8EF;font-weight:800}
+.ledger tr.bal td{font-weight:800;background:#F7F1FF}
+.neg{color:var(--bad)}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{border:var(--line);border-radius:16px;background:var(--paper);padding:10px 14px;text-align:left;box-shadow:0 4px 0 var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.opt:hover{background:#FFF6D8}
+.opt.ok{background:#E7F8EF}
+.opt.bad{background:#FDE8EA}
+.diffbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0;font-weight:800}
+.bcd{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;background:var(--paper)}
+.bcd th,.bcd td{border:2px solid var(--ink);padding:6px 10px}
+.bcd th{background:var(--lilac);font-family:var(--f-display);text-align:left}
+.bcd td.n,.bcd th.n{text-align:right;white-space:nowrap}
+.bcd tr.tot td{background:#FFF3C9;font-weight:900}
+.sumgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:10px}
+.stars{font-size:46px;letter-spacing:6px;color:var(--sun);-webkit-text-stroke:2px var(--ink);line-height:1}
+.stars i{font-style:normal;color:#EEE6F5}
+.reslist{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;font-size:14px}
+.reslist li{display:flex;gap:8px;align-items:center;border-bottom:1px dashed var(--rule);padding-bottom:4px}
+.reslist .dot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.cert{text-align:center;padding:26px 20px;border:6px double var(--ink);border-radius:22px;background:var(--paper)}
+.cert h2{font-size:36px}
+.cert .rank{font-family:var(--f-display);font-weight:800;font-size:30px;color:var(--pink-d);margin:6px 0}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-weight:700;max-width:calc(100% - 32px);transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s;z-index:60;text-align:center;opacity:0;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.fx{position:absolute;pointer-events:none;z-index:5;font-family:var(--f-display);font-weight:800}
+.coinfx{width:20px;height:20px;border-radius:50%;background:var(--sun);border:2px solid var(--ink);animation:coin 1s ease-out forwards}
+.pop-txt{font-size:26px;color:var(--mint-d);-webkit-text-stroke:1px var(--ink);animation:rise 1.2s ease-out forwards}
+
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes cloud{to{left:130px}}
+@keyframes spin{to{transform:translateX(-50%) rotate(420deg)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+@keyframes stamp{from{transform:rotate(-16deg) scale(2.2);opacity:0}}
+@keyframes coin{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s 2}
+
+@media (max-width:900px){
+  .work,.title-card,.sumgrid{grid-template-columns:minmax(0,1fr)}
+  .title-art{border-right:0;border-bottom:var(--line);min-height:260px}
+}
+@media (max-width:620px){
+  .two,.days{grid-template-columns:minmax(0,1fr)}
+  .shelf{width:96px}
+  .shelf .row span:nth-child(n+5){display:none}
+  .win{width:90px}
+  .jrow{grid-template-columns:50px minmax(0,1fr) 32px;grid-template-areas:"s a x" "s m x"}
+  .jrow .side{grid-area:s;align-self:stretch}
+  .jrow select.acc{grid-area:a}
+  .jrow select.amt{grid-area:m}
+  .jrow .x{grid-area:x;align-self:stretch;height:auto}
+  .jrow.C{margin-left:16px}
+  .logo{font-size:19px}
+  .doc .stamp{width:84px;height:84px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="hud" id="hud"></header>
+  <main id="screen"></main>
+</div>
+<div class="modal" id="modal" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===================== DỮ LIỆU ===================== */
+const M = 1e6;
+const LOAI = {1:'Loại 1 · Tài sản ngắn hạn',2:'Loại 2 · Tài sản dài hạn',3:'Loại 3 · Nợ phải trả',4:'Loại 4 · Vốn chủ sở hữu',5:'Loại 5 · Doanh thu',6:'Loại 6 · Chi phí SXKD',7:'Loại 7 · Thu nhập khác',8:'Loại 8 · Chi phí khác',9:'Loại 9 · Xác định KQKD'};
+const LOAI_RULE = {1:'Tăng ghi Nợ, giảm ghi Có',2:'Tăng ghi Nợ, giảm ghi Có (riêng 214 ngược lại)',3:'Tăng ghi Có, giảm ghi Nợ',4:'Tăng ghi Có, giảm ghi Nợ',5:'Phát sinh ghi Có, kết chuyển ghi Nợ',6:'Phát sinh ghi Nợ, kết chuyển ghi Có',7:'Phát sinh ghi Có, kết chuyển ghi Nợ',8:'Phát sinh ghi Nợ, kết chuyển ghi Có',9:'Không có số dư cuối kỳ'};
+const ACC = [
+ ['111','Tiền mặt',1],['112','Tiền gửi ngân hàng',1],['131','Phải thu của khách hàng',1],['133','Thuế GTGT được khấu trừ',1],['1381','Tài sản thiếu chờ xử lý',1],['141','Tạm ứng',1],['152','Nguyên liệu, vật liệu',1],['153','Công cụ, dụng cụ',1],['155','Thành phẩm',1],['156','Hàng hóa',1],
+ ['211','TSCĐ hữu hình',2],['214','Hao mòn TSCĐ',2],['242','Chi phí trả trước',2],
+ ['331','Phải trả cho người bán',3],['3331','Thuế GTGT phải nộp',3],['334','Phải trả người lao động',3],['338','Phải trả, phải nộp khác',3],['341','Vay và nợ thuê tài chính',3],
+ ['411','Vốn đầu tư của chủ sở hữu',4],['421','Lợi nhuận sau thuế chưa phân phối',4],
+ ['511','Doanh thu bán hàng và CCDV',5],['515','Doanh thu hoạt động tài chính',5],
+ ['632','Giá vốn hàng bán',6],['635','Chi phí tài chính',6],['641','Chi phí bán hàng',6],['642','Chi phí quản lý doanh nghiệp',6],
+ ['711','Thu nhập khác',7],['811','Chi phí khác',8],['911','Xác định kết quả kinh doanh',9]];
+const ACCN = Object.fromEntries(ACC.map(a=>[a[0],a[1]]));
+
+const CAST = {
+ mai:{name:'Cô Mai',role:'Chủ tiệm bánh',skin:'#FFE0C7',hair:'#F27CA0',style:'bun',shirt:'#FFB4C6',acc:'apron'},
+ khoa:{name:'Khoa',role:'Thợ làm bánh',skin:'#F7D2B0',hair:'#3B2A22',style:'short',shirt:'#FFFFFF',acc:'chef'},
+ vy:{name:'Chị Vy',role:'Nhân viên ngân hàng',skin:'#FFE3CF',hair:'#2E2A3A',style:'bob',shirt:'#6FA8DC',acc:'tie'},
+ tung:{name:'Anh Tùng',role:'Chủ xưởng gỗ',skin:'#EFC39E',hair:'#7A4B2A',style:'spiky',shirt:'#8BCF7A',acc:''},
+ hoa:{name:'Bà Hòa',role:'Kế toán kho',skin:'#FBD9C0',hair:'#D9D4E0',style:'bun',shirt:'#C9A7F0',acc:'glasses'},
+ son:{name:'Sơn',role:'Nhân viên kinh doanh',skin:'#F4CBA6',hair:'#222222',style:'short',shirt:'#FFB067',acc:'tie'},
+ bao:{name:'Chú Bảo',role:'Chủ nhà sách',skin:'#F6CFAE',hair:'#9A8F86',style:'bald',shirt:'#F2C14E',acc:'glasses mustache'},
+ lan:{name:'Chị Lan',role:'Trưởng phòng nhân sự',skin:'#FFE0CC',hair:'#7E57C2',style:'long',shirt:'#7FD8BE',acc:'flower'}
+};
+const ME = {skin:'#FFE0C7',hair:'#4A3A5E',style:'bob',shirt:'#A8D8FF',acc:'glasses'};
+
+const DOC = {
+ gbc:['GIẤY BÁO CÓ','Ngân hàng TMCP Hoa Sen'], gbn:['GIẤY BÁO NỢ','Ngân hàng TMCP Hoa Sen'],
+ pt:['PHIẾU THU','Mẫu số 01-TT (TT 200/2014/TT-BTC)'], pc:['PHIẾU CHI','Mẫu số 02-TT (TT 200/2014/TT-BTC)'],
+ hd:['HÓA ĐƠN GIÁ TRỊ GIA TĂNG','Hóa đơn điện tử · Ký hiệu 1C26TMA'], pnk:['PHIẾU NHẬP KHO','Mẫu số 01-VT (TT 200/2014/TT-BTC)'],
+ pxk:['PHIẾU XUẤT KHO','Mẫu số 02-VT (TT 200/2014/TT-BTC)'], tu:['GIẤY ĐỀ NGHỊ TẠM ỨNG','Mẫu số 03-TT · kèm Phiếu chi'],
+ gtt:['GIẤY THANH TOÁN TIỀN TẠM ỨNG','Mẫu số 04-TT (TT 200/2014/TT-BTC)'], kuv:['KHẾ ƯỚC NHẬN NỢ','Hợp đồng tín dụng ngắn hạn'],
+ bl:['BẢNG THANH TOÁN TIỀN LƯƠNG','Mẫu số 02-LĐTL (TT 200/2014/TT-BTC)'], bpbl:['BẢNG PHÂN BỔ TIỀN LƯƠNG VÀ BHXH','Mẫu số 11-LĐTL (TT 200/2014/TT-BTC)'],
+ kh:['BẢNG TÍNH VÀ PHÂN BỔ KHẤU HAO TSCĐ','Mẫu số 06-TSCĐ (TT 200/2014/TT-BTC)'], kc:['PHIẾU KẾ TOÁN','Bút toán kết chuyển cuối kỳ']
+};
+
+const DAYS = [
+ { co:'Tiệm bánh Mây', theme:'Mở sổ cho tiệm bánh', tag:'Tiền, vốn & mua hàng', date:'10/2026',
+   intro:'Tiệm bánh Mây vừa khai trương và thuê văn phòng mình giữ sổ. Hôm nay toàn nghiệp vụ cơ bản: góp vốn, rút tiền, mua nguyên liệu, tạm ứng, đi vay và bán hàng.',
+   tx:[
+    {c:'mai',d:'gbc',no:'GBC-0012',dt:'01/10',say:'Chào em! Cô vừa chuyển 500 triệu vào tài khoản công ty để làm vốn mở tiệm. Ngân hàng gửi giấy báo Có đây, em ghi sổ giúp cô nhé!',
+     desc:'Bà Trần Thị Mai chuyển khoản góp vốn điều lệ vào tài khoản Tiệm bánh Mây.',figs:[['Số tiền',500*M]],
+     ans:[['N','112',500*M],['C','411',500*M]],why:'Tiền gửi ngân hàng là tài sản, tăng thì ghi <b>Nợ 112</b>. Chủ sở hữu góp thêm vốn làm nguồn vốn tăng, ghi <b>Có 411</b>.'},
+    {c:'khoa',d:'pt',no:'PT-0001',dt:'02/10',say:'Anh vừa rút 50 triệu từ ngân hàng mang về nhập quỹ để chi tiêu lặt vặt ở tiệm. Phiếu thu đây nè!',
+     desc:'Lý do nộp: Rút tiền gửi ngân hàng về nhập quỹ tiền mặt.',figs:[['Số tiền',50*M]],
+     ans:[['N','111',50*M],['C','112',50*M]],why:'Tiền chỉ chuyển từ ngân hàng về két: tiền mặt tăng (<b>Nợ 111</b>), tiền gửi ngân hàng giảm (<b>Có 112</b>). Tổng tài sản không đổi.'},
+    {c:'khoa',d:'hd',no:'HĐ 0000318',dt:'03/10',say:'Công ty Bột Vàng giao bột mì với bơ rồi, đã nhập kho đủ. Tiệm mình chưa trả tiền đâu nha, hẹn cuối tuần.',
+     desc:'Đơn vị bán: Công ty TNHH Bột Vàng. Bột mì, bơ lạt nhập kho nguyên liệu. Chưa thanh toán.',figs:[['Tiền hàng (chưa thuế)',20*M],['Thuế GTGT 10%',2*M],['Tổng thanh toán',22*M,1]],
+     ans:[['N','152',20*M],['N','133',2*M],['C','331',22*M]],why:'Nguyên liệu nhập kho tăng: <b>Nợ 152</b> theo giá chưa thuế. Thuế GTGT đầu vào được khấu trừ: <b>Nợ 133</b>. Chưa trả tiền nên nợ người bán tăng: <b>Có 331</b> theo tổng thanh toán.'},
+    {c:'mai',d:'pc',no:'PC-0003',dt:'04/10',say:'Cô mua một bộ khuôn bánh và dụng cụ trang trí, trả luôn bằng tiền mặt. Có hóa đơn đỏ đầy đủ đó em!',
+     desc:'Lý do chi: Mua bộ khuôn bánh, dụng cụ trang trí (công cụ dụng cụ), kèm hóa đơn GTGT.',figs:[['Giá mua (chưa thuế)',4*M],['Thuế GTGT 10%',400000],['Tổng tiền chi',4.4*M,1]],
+     ans:[['N','153',4*M],['N','133',400000],['C','111',4.4*M]],why:'Khuôn bánh là công cụ dụng cụ: <b>Nợ 153</b>. Thuế đầu vào: <b>Nợ 133</b>. Trả bằng tiền mặt nên quỹ giảm: <b>Có 111</b>.'},
+    {c:'khoa',d:'tu',no:'PC-0004',dt:'05/10',say:'Mai anh lên Đà Lạt chọn dâu tây. Cô Mai duyệt cho anh tạm ứng 3 triệu tiền mặt rồi nè.',
+     desc:'Người đề nghị: Lê Văn Khoa. Lý do: Tạm ứng công tác Đà Lạt thu mua dâu tây. Đã chi tiền mặt.',figs:[['Số tiền tạm ứng',3*M]],
+     ans:[['N','141',3*M],['C','111',3*M]],why:'Khoản tạm ứng là tài sản (nhân viên còn phải thanh toán lại): <b>Nợ 141</b>. Tiền mặt chi ra: <b>Có 111</b>.'},
+    {c:'vy',d:'gbn',no:'GBN-0451',dt:'08/10',say:'Chào bạn, mình bên ngân hàng Hoa Sen. Lệnh chuyển 22 triệu trả Công ty Bột Vàng đã xong, đây là giấy báo Nợ.',
+     desc:'Trích tài khoản Tiệm bánh Mây thanh toán tiền hàng cho Công ty TNHH Bột Vàng theo HĐ 0000318.',figs:[['Số tiền',22*M]],
+     ans:[['N','331',22*M],['C','112',22*M]],why:'Trả nợ làm khoản phải trả người bán giảm: <b>Nợ 331</b>. Tiền trong tài khoản giảm: <b>Có 112</b>.'},
+    {c:'vy',d:'kuv',no:'KU-2026/88',dt:'09/10',say:'Khoản vay 6 tháng của tiệm được duyệt rồi! Ngân hàng đã giải ngân 100 triệu vào tài khoản.',
+     desc:'Vay ngắn hạn 6 tháng, lãi suất 7%/năm. Giải ngân vào tài khoản tiền gửi của bên vay.',figs:[['Số tiền giải ngân',100*M]],
+     ans:[['N','112',100*M],['C','341',100*M]],why:'Tiền gửi tăng: <b>Nợ 112</b>. Doanh nghiệp mang thêm một khoản nợ vay: <b>Có 341</b>.'},
+    {c:'mai',d:'hd',no:'HĐ 0000001',dt:'10/10',say:'Đơn đầu tiên nè em! Tiệc công ty Sao Mai đặt bánh kem, khách trả tiền mặt luôn. Cô xuất hóa đơn rồi.',
+     desc:'Đơn vị bán: Tiệm bánh Mây. Người mua: Công ty Sao Mai. Bánh kem tiệc. Thanh toán tiền mặt.',figs:[['Doanh thu (chưa thuế)',15*M],['Thuế GTGT 10%',1.5*M],['Tổng thanh toán',16.5*M,1]],
+     ans:[['N','111',16.5*M],['C','511',15*M],['C','3331',1.5*M]],why:'Thu tiền mặt: <b>Nợ 111</b> theo tổng thanh toán. Doanh thu ghi theo giá chưa thuế: <b>Có 511</b>. Thuế GTGT đầu ra phải nộp nhà nước: <b>Có 3331</b>.'}
+   ],
+   recon:{bookT:'Sổ tiền gửi ngân hàng (TK 112)',bankT:'Sao kê Ngân hàng Hoa Sen',open:0,
+     book:[['01/10','Góp vốn chủ sở hữu',500*M],['02/10','Rút tiền nhập quỹ',-50*M],['08/10','Trả nợ Cty Bột Vàng',-22*M],['09/10','Giải ngân khoản vay',100*M]],
+     bank:[['01/10','TRAN THI MAI GOP VON',500*M],['02/10','RUT TIEN MAT',-50*M],['08/10','CK BOT VANG HD318',-22*M],['09/10','GIAI NGAN KU-2026/88',100*M],['10/10','PHI DUY TRI TAI KHOAN',-30000]],
+     extra:4,
+     opts:[{t:'Nợ 642 / Có 112: 30.000',ok:1,e:[['N','642',30000],['C','112',30000]]},{t:'Nợ 112 / Có 642: 30.000'},{t:'Nợ 635 / Có 111: 30.000'}],
+     why:'Phí dịch vụ ngân hàng là chi phí quản lý doanh nghiệp: <b>Nợ 642</b>, tiền gửi giảm: <b>Có 112</b>. Sau khi ghi bổ sung, số dư sổ khớp sao kê.'}
+ },
+ { co:'Xưởng gỗ Tùng Lâm', theme:'Công nợ & thuế GTGT', tag:'Bán chịu, giá vốn, TSCĐ', date:'10/2026',
+   intro:'Xưởng gỗ Tùng Lâm tự sản xuất bàn ghế. Hôm nay có bán chịu, thu nợ, mua máy móc, chi phí bán hàng và quyết toán tạm ứng. Để ý thuế GTGT đầu vào và đầu ra nhé.',
+   tx:[
+    {c:'tung',d:'hd',no:'HĐ 0000215',dt:'12/10',say:'Xưởng anh vừa giao 10 bộ bàn ghế cho Café Hạt Dẻ. Bên đó hẹn 2 tuần nữa mới trả tiền.',
+     desc:'Đơn vị bán: Xưởng gỗ Tùng Lâm. Người mua: Café Hạt Dẻ. 10 bộ bàn ghế gỗ thông. Hình thức: bán chịu.',figs:[['Doanh thu (chưa thuế)',80*M],['Thuế GTGT 10%',8*M],['Tổng thanh toán',88*M,1]],
+     ans:[['N','131',88*M],['C','511',80*M],['C','3331',8*M]],why:'Khách chưa trả nên phải thu khách hàng tăng: <b>Nợ 131</b> theo tổng giá thanh toán. Doanh thu: <b>Có 511</b>. Thuế đầu ra: <b>Có 3331</b>.'},
+    {c:'hoa',d:'pxk',no:'PXK-0098',dt:'12/10',say:'Bà gửi phiếu xuất kho lô bàn ghế vừa bán. Giá thành sản xuất của lô đó là 60 triệu.',
+     desc:'Xuất kho thành phẩm: 10 bộ bàn ghế gỗ thông giao Café Hạt Dẻ.',figs:[['Giá thành sản xuất',60*M]],
+     ans:[['N','632',60*M],['C','155',60*M]],why:'Ghi nhận giá vốn tương ứng doanh thu vừa bán: <b>Nợ 632</b>. Xưởng tự sản xuất nên hàng xuất là <b>thành phẩm</b>: <b>Có 155</b> (không phải 156 hàng hóa mua về bán lại).'},
+    {c:'tung',d:'gbc',no:'GBC-0533',dt:'14/10',say:'Café Hạt Dẻ trả sớm rồi em ơi! Đủ 88 triệu vào tài khoản xưởng.',
+     desc:'Café Hạt Dẻ chuyển khoản thanh toán HĐ 0000215.',figs:[['Số tiền',88*M]],
+     ans:[['N','112',88*M],['C','131',88*M]],why:'Tiền gửi tăng: <b>Nợ 112</b>. Khoản phải thu giảm vì khách đã trả: <b>Có 131</b>. Không ghi thêm doanh thu vì doanh thu đã ghi lúc bán.'},
+    {c:'hoa',d:'hd',no:'HĐ 0004410',dt:'15/10',say:'Xưởng mua thêm gỗ thông làm nguyên liệu, nhập kho rồi. Bà chuyển khoản trả đủ luôn.',
+     desc:'Đơn vị bán: Lâm sản Đắk Nông. Gỗ thông xẻ sấy. Đã nhập kho. Thanh toán chuyển khoản.',figs:[['Tiền hàng (chưa thuế)',40*M],['Thuế GTGT 10%',4*M],['Tổng thanh toán',44*M,1]],
+     ans:[['N','152',40*M],['N','133',4*M],['C','112',44*M]],why:'Gỗ dùng để sản xuất là nguyên liệu: <b>Nợ 152</b>. Thuế đầu vào: <b>Nợ 133</b>. Trả bằng chuyển khoản: <b>Có 112</b>.'},
+    {c:'tung',d:'hd',no:'HĐ 0000777',dt:'16/10',say:'Anh vừa mua máy cưa CNC mới toanh, dùng được nhiều năm. Công ty Máy Việt cho nợ 30 ngày.',
+     desc:'Đơn vị bán: Công ty CP Máy Việt. Máy cưa CNC MV-300, đã bàn giao đưa vào sử dụng. Chưa thanh toán.',figs:[['Giá mua (chưa thuế)',120*M],['Thuế GTGT 10%',12*M],['Tổng thanh toán',132*M,1]],
+     ans:[['N','211',120*M],['N','133',12*M],['C','331',132*M]],why:'Máy dùng nhiều năm, giá trị lớn là tài sản cố định: <b>Nợ 211</b>. Thuế đầu vào: <b>Nợ 133</b>. Chưa trả: <b>Có 331</b>.'},
+    {c:'son',d:'pc',no:'PC-0121',dt:'17/10',say:'Em chạy quảng cáo gian hàng hội chợ nội thất, trả tiền mặt. Có hóa đơn đây anh chị.',
+     desc:'Lý do chi: Thuê gian hàng và quảng cáo hội chợ nội thất (kèm hóa đơn GTGT).',figs:[['Chi phí (chưa thuế)',5*M],['Thuế GTGT 10%',500000],['Tổng tiền chi',5.5*M,1]],
+     ans:[['N','641',5*M],['N','133',500000],['C','111',5.5*M]],why:'Quảng cáo phục vụ việc bán hàng: <b>Nợ 641</b>. Thuế đầu vào: <b>Nợ 133</b>. Chi tiền mặt: <b>Có 111</b>.'},
+    {c:'hoa',d:'gbn',no:'GBN-0612',dt:'18/10',say:'Tiền điện văn phòng tháng này ngân hàng tự trích rồi. Có hóa đơn GTGT của điện lực đi kèm nhé.',
+     desc:'Trích tài khoản thanh toán tiền điện bộ phận văn phòng theo hóa đơn điện lực.',figs:[['Tiền điện (chưa thuế)',2*M],['Thuế GTGT 10%',200000],['Tổng số tiền',2.2*M,1]],
+     ans:[['N','642',2*M],['N','133',200000],['C','112',2.2*M]],why:'Điện của bộ phận văn phòng là chi phí quản lý doanh nghiệp: <b>Nợ 642</b>. Thuế đầu vào: <b>Nợ 133</b>. Tiền gửi giảm: <b>Có 112</b>.'},
+    {c:'son',d:'gtt',no:'GTT-0007',dt:'19/10',say:'Em đi gặp khách ở Bình Dương về rồi. Tuần trước em ứng 3 triệu, xài hết 2,5 triệu, còn 500 nghìn em nộp lại quỹ.',
+     desc:'Thanh toán tạm ứng công tác bán hàng. Chi phí hợp lệ có chứng từ kèm theo. Số thừa nộp lại quỹ.',figs:[['Số đã tạm ứng',3*M],['Chi phí công tác bán hàng',2.5*M],['Số thừa nộp lại quỹ',500000]],
+     ans:[['N','641',2.5*M],['N','111',500000],['C','141',3*M]],why:'Công tác phí của nhân viên kinh doanh: <b>Nợ 641</b>. Tiền thừa nộp lại: <b>Nợ 111</b>. Toàn bộ khoản tạm ứng được thanh toán xong: <b>Có 141</b>.'},
+    {c:'hoa',d:'gbc',no:'GBC-0590',dt:'20/10',say:'Ngân hàng vừa nhập lãi tiền gửi không kỳ hạn tháng này vào tài khoản đó.',
+     desc:'Trả lãi tiền gửi không kỳ hạn tháng 10.',figs:[['Tiền lãi',1.2*M]],
+     ans:[['N','112',1.2*M],['C','515',1.2*M]],why:'Tiền gửi tăng: <b>Nợ 112</b>. Lãi tiền gửi là doanh thu hoạt động tài chính: <b>Có 515</b>.'}
+   ],
+   recon:{bookT:'Sổ tiền gửi ngân hàng (TK 112)',bankT:'Sao kê Ngân hàng Hoa Sen',open:200*M,
+     book:[['14/10','Café Hạt Dẻ trả nợ',88*M],['15/10','Mua gỗ thông',-44*M],['18/10','Tiền điện văn phòng',-2.2*M],['20/10','Lãi tiền gửi',1.2*M]],
+     bank:[['14/10','CAFE HAT DE TT HD215',88*M],['15/10','CK LAM SAN DAK NONG',-44*M],['18/10','DIEN LUC THANH TOAN',-2.2*M],['19/10','NOI THAT GO VIET TRA NO',15*M],['20/10','TRA LAI TIEN GUI',1.2*M]],
+     extra:3,
+     opts:[{t:'Nợ 112 / Có 131: 15.000.000',ok:1,e:[['N','112',15*M],['C','131',15*M]]},{t:'Nợ 112 / Có 511: 15.000.000'},{t:'Nợ 131 / Có 112: 15.000.000'}],
+     why:'Khách hàng cũ Nội thất Gỗ Việt chuyển trả nợ nhưng kế toán chưa nhận được giấy báo Có. Tiền gửi tăng (<b>Nợ 112</b>), phải thu giảm (<b>Có 131</b>). Đây không phải doanh thu mới.'}
+ },
+ { co:'Nhà sách Bảo An', theme:'Lương, khấu hao & kết chuyển', tag:'Khóa sổ cuối tháng', date:'10/2026',
+   intro:'Cuối tháng ở Nhà sách Bảo An: tính lương, trích bảo hiểm, khấu hao, rồi kết chuyển doanh thu và chi phí sang TK 911 để xác định lãi lỗ.',
+   tx:[
+    {c:'lan',d:'bpbl',no:'BPBL-10',dt:'31/10',say:'Chị gửi bảng phân bổ lương tháng 10. Nhân viên bán hàng 30 triệu, khối văn phòng 20 triệu.',
+     desc:'Tiền lương phải trả tháng 10/2026 phân bổ theo bộ phận.',figs:[['Lương bộ phận bán hàng',30*M],['Lương bộ phận quản lý',20*M],['Tổng lương phải trả',50*M,1]],
+     ans:[['N','641',30*M],['N','642',20*M],['C','334',50*M]],why:'Lương nhân viên bán hàng vào <b>Nợ 641</b>, lương khối quản lý vào <b>Nợ 642</b>. Nợ người lao động tăng: <b>Có 334</b>.'},
+    {c:'lan',d:'bpbl',no:'BPBL-10',dt:'31/10',say:'Phần bảo hiểm và kinh phí công đoàn công ty phải đóng là 23,5% trên lương, chị tính sẵn theo bộ phận rồi.',
+     desc:'Trích BHXH 17,5%, BHYT 3%, BHTN 1%, KPCĐ 2% tính vào chi phí doanh nghiệp.',figs:[['Trích theo lương BP bán hàng',7.05*M],['Trích theo lương BP quản lý',4.7*M],['Tổng trích (23,5%)',11.75*M,1]],
+     ans:[['N','641',7.05*M],['N','642',4.7*M],['C','338',11.75*M]],why:'Phần doanh nghiệp chịu tính vào chi phí từng bộ phận: <b>Nợ 641</b>, <b>Nợ 642</b>. Khoản phải nộp cơ quan bảo hiểm, công đoàn tăng: <b>Có 338</b>.'},
+    {c:'lan',d:'bl',no:'BTTL-10',dt:'31/10',say:'Còn phần người lao động tự đóng 10,5% thì trừ thẳng vào lương của mọi người nha.',
+     desc:'Khấu trừ vào lương: BHXH 8%, BHYT 1,5%, BHTN 1% trên tổng lương 50.000.000.',figs:[['Tổng lương',50*M],['Khấu trừ 10,5%',5.25*M],['Lương thực lĩnh',44.75*M,1]],
+     ans:[['N','334',5.25*M],['C','338',5.25*M]],why:'Khoản trừ làm số còn nợ người lao động giảm: <b>Nợ 334</b>. Công ty giữ lại để nộp hộ nên phải nộp khác tăng: <b>Có 338</b>.'},
+    {c:'bao',d:'gbn',no:'GBN-0777',dt:'31/10',say:'Chú chuyển khoản trả lương thực lĩnh cho anh em rồi. Giấy báo Nợ của ngân hàng đây cháu.',
+     desc:'Chi lương tháng 10/2026 cho nhân viên qua tài khoản.',figs:[['Số tiền',44.75*M]],
+     ans:[['N','334',44.75*M],['C','112',44.75*M]],why:'Trả lương làm nợ người lao động giảm: <b>Nợ 334</b>. Tiền gửi giảm: <b>Có 112</b>.'},
+    {c:'bao',d:'kh',no:'KH-10',dt:'31/10',say:'Máy tính văn phòng khấu hao 2 triệu, kệ sách ngoài cửa hàng khấu hao 3 triệu. Cháu ghi giùm chú.',
+     desc:'Trích khấu hao TSCĐ tháng 10/2026 theo phương pháp đường thẳng.',figs:[['Khấu hao TSCĐ bộ phận quản lý',2*M],['Khấu hao TSCĐ bộ phận bán hàng',3*M],['Tổng khấu hao',5*M,1]],
+     ans:[['N','642',2*M],['N','641',3*M],['C','214',5*M]],why:'Khấu hao tính vào chi phí bộ phận sử dụng tài sản: <b>Nợ 642</b>, <b>Nợ 641</b>. Hao mòn lũy kế tăng: <b>Có 214</b> (tài khoản điều chỉnh giảm tài sản nên tăng ghi Có).'},
+    {c:'bao',d:'kc',no:'PKT-K01',dt:'31/10',say:'Giờ khóa sổ tháng. Doanh thu thuần cả tháng của nhà sách là 180 triệu, cháu kết chuyển nhé.',
+     desc:'Kết chuyển doanh thu thuần tháng 10/2026 để xác định kết quả kinh doanh.',figs:[['Doanh thu thuần TK 511',180*M]],
+     ans:[['N','511',180*M],['C','911',180*M]],why:'Doanh thu có số phát sinh bên Có, nên khi kết chuyển ghi ngược lại: <b>Nợ 511</b>, <b>Có 911</b>.'},
+    {c:'bao',d:'kc',no:'PKT-K02',dt:'31/10',say:'Tổng giá vốn sách đã bán trong tháng là 110 triệu.',
+     desc:'Kết chuyển giá vốn hàng bán tháng 10/2026.',figs:[['Giá vốn TK 632',110*M]],
+     ans:[['N','911',110*M],['C','632',110*M]],why:'Chi phí có số phát sinh bên Nợ, kết chuyển ghi <b>Có 632</b>, đưa vào <b>Nợ 911</b>.'},
+    {c:'bao',d:'kc',no:'PKT-K03',dt:'31/10',say:'Chi phí bán hàng tổng cộng 30 triệu, chi phí quản lý 25 triệu. Kết chuyển một lần cả hai nha.',
+     desc:'Kết chuyển chi phí bán hàng và chi phí quản lý doanh nghiệp tháng 10/2026.',figs:[['Chi phí bán hàng TK 641',30*M],['Chi phí QLDN TK 642',25*M]],extra:[55*M],
+     ans:[['N','911',55*M],['C','641',30*M],['C','642',25*M]],why:'<b>Nợ 911</b> tổng 55 triệu; <b>Có 641</b> 30 triệu và <b>Có 642</b> 25 triệu. Hai tài khoản chi phí về số dư 0.'},
+    {c:'bao',d:'kc',no:'PKT-K04',dt:'31/10',say:'Cuối cùng: kết chuyển lãi hoặc lỗ của tháng. Tạm bỏ qua thuế thu nhập doanh nghiệp cho gọn nha cháu.',
+     desc:'Xác định kết quả kinh doanh tháng 10/2026 (chưa tính thuế TNDN).',figs:[['Tổng phát sinh Có TK 911',180*M],['Tổng phát sinh Nợ TK 911',165*M]],extra:[15*M,345*M],
+     ans:[['N','911',15*M],['C','421',15*M]],why:'Có 911 (180) lớn hơn Nợ 911 (165) nên tháng này <b>lãi 15 triệu</b>: <b>Nợ 911</b>, <b>Có 421</b>. Nếu lỗ thì ghi ngược lại: Nợ 421, Có 911.'}
+   ],
+   recon:{bookT:'Sổ tiền gửi ngân hàng (TK 112)',bankT:'Sao kê Ngân hàng Hoa Sen',open:150*M,
+     book:[['25/10','Thu tiền sách trường Tiểu học Hoa Mai',32*M],['31/10','Trả lương tháng 10',-44.75*M]],
+     bank:[['25/10','TH HOA MAI TT TIEN SACH',32*M],['30/10','TU DONG THU NO GOC VAY',-10*M],['31/10','CHI LUONG T10/2026',-44.75*M]],
+     extra:1,
+     opts:[{t:'Nợ 635 / Có 112: 10.000.000'},{t:'Nợ 341 / Có 112: 10.000.000',ok:1,e:[['N','341',10*M],['C','112',10*M]]},{t:'Nợ 112 / Có 341: 10.000.000'}],
+     why:'Ngân hàng tự trích trả nợ gốc vay. Trả gốc làm khoản vay giảm (<b>Nợ 341</b>) và tiền gửi giảm (<b>Có 112</b>). Chỉ lãi vay mới ghi vào chi phí tài chính 635.'}
+ }
+];
+
+/* ===================== TRẠNG THÁI ===================== */
+const S = {screen:'title',name:'Bạn',relax:false,sound:true,day:0,idx:0,coins:0,rep:5,rows:[],attempts:0,hints:0,pat:1,results:[],dayCoins:0,locked:false,recon:{step:0,pick:null},hot:null};
+let PROG = {unlocked:1,stars:[0,0,0]};
+try{const p=JSON.parse(localStorage.getItem('ktchibi')||'null'); if(p&&p.stars) PROG=p;}catch(e){}
+function saveProg(){try{localStorage.setItem('ktchibi',JSON.stringify(PROG))}catch(e){}}
+
+const $ = s=>document.querySelector(s);
+const fmt = n=>{n=Math.round(n);try{return n.toLocaleString('vi-VN')}catch(e){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}};
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===================== ÂM THANH ===================== */
+let AC=null;
+function tone(f=600,d=.08,type='sine',v=.08,delay=0){
+  if(!S.sound) return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}
+}
+const sfx={click:()=>tone(520,.05,'triangle',.06),ok:()=>{tone(660,.1,'triangle');tone(880,.12,'triangle',.08,.1);tone(1175,.18,'triangle',.08,.2)},
+  bad:()=>{tone(220,.15,'square',.05);tone(180,.2,'square',.05,.12)},bell:()=>{tone(1320,.35,'sine',.07);tone(1980,.25,'sine',.03)},stamp:()=>tone(120,.12,'square',.08)};
+
+/* ===================== CHIBI SVG ===================== */
+function chibi(o,mood='idle'){
+  const sk=o.skin,hr=o.hair,sh=o.shirt,st=o.style,acc=o.acc||'',ink='#3B2F4A';
+  const S2=`stroke="${ink}" stroke-width="3" stroke-linejoin="round"`;
+  let back='',front='',extra='';
+  if(st==='long') back=`<path d="M24 60 Q22 12 70 12 Q118 12 116 60 L120 150 Q100 160 92 140 L48 140 Q40 160 20 150 Z" fill="${hr}" ${S2}/>`;
+  if(st==='bob') back=`<path d="M22 62 Q20 12 70 12 Q120 12 118 62 L118 104 Q104 112 96 100 L44 100 Q36 112 22 104 Z" fill="${hr}" ${S2}/>`;
+  if(st==='bun') back=`<circle cx="70" cy="16" r="17" fill="${hr}" ${S2}/>`;
+  const fb={
+    short:`<path d="M26 66 Q22 16 70 16 Q118 16 114 66 Q108 44 90 40 Q80 52 62 44 Q44 50 26 66 Z" fill="${hr}" ${S2}/>`,
+    spiky:`<path d="M26 66 L22 40 L36 42 L34 20 L52 30 L58 10 L72 26 L86 8 L92 30 L110 20 L106 42 L120 40 L114 66 Q104 44 88 42 Q74 52 58 44 Q40 48 26 66 Z" fill="${hr}" ${S2}/>`,
+    bob:`<path d="M26 70 Q24 20 70 18 Q116 20 114 70 Q104 46 70 44 Q46 44 40 60 Q34 52 26 70 Z" fill="${hr}" ${S2}/>`,
+    long:`<path d="M26 72 Q24 20 70 18 Q116 20 114 72 Q96 48 74 46 Q60 58 44 50 Q34 58 26 72 Z" fill="${hr}" ${S2}/>`,
+    bun:`<path d="M26 66 Q24 22 70 22 Q116 22 114 66 Q106 46 84 44 Q72 54 54 46 Q38 50 26 66 Z" fill="${hr}" ${S2}/>`,
+    bald:`<path d="M27 62 Q24 50 32 46 Q34 58 30 66 Z M113 62 Q116 50 108 46 Q106 58 110 66 Z" fill="${hr}" ${S2}/><path d="M50 30 Q60 26 66 30" stroke="#fff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>`
+  };
+  front=fb[st]||fb.short;
+  // eyes & mouth
+  let eyes,mouth,brows='';
+  const eyeOpen=(x)=>`<ellipse cx="${x}" cy="76" rx="6.5" ry="8.5" fill="${ink}"/><circle cx="${x+2.4}" cy="72.5" r="2.6" fill="#fff"/><circle cx="${x-2}" cy="79" r="1.2" fill="#fff"/>`;
+  if(mood==='happy'){eyes=`<path d="M47 78 Q54 68 61 78 M79 78 Q86 68 93 78" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M60 90 Q70 90 80 90 Q78 102 70 102 Q62 102 60 90 Z" fill="#E2678A" ${S2}/>`;}
+  else if(mood==='angry'){eyes=eyeOpen(54)+eyeOpen(86);brows=`<path d="M45 63 L61 68 M95 63 L79 68" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+    mouth=`<path d="M62 96 Q70 89 78 96" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    extra+=`<path d="M100 36 l6 -6 m-2 10 l8 -2 m-14 -6 l2 -8" stroke="#E14B5A" stroke-width="3" stroke-linecap="round"/>`;}
+  else if(mood==='worried'){eyes=eyeOpen(54)+eyeOpen(86);brows=`<path d="M46 66 L60 62 M94 66 L80 62" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+    mouth=`<path d="M62 94 q4 -4 8 0 t8 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    extra+=`<path d="M108 52 q6 10 0 14 q-6 -4 0 -14z" fill="#9FD3FF" stroke="${ink}" stroke-width="2"/>`;}
+  else {eyes=eyeOpen(54)+eyeOpen(86);mouth=`<path d="M63 91 Q70 97 77 91" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;}
+  // accessories
+  let a1='',a2='';
+  if(acc.includes('glasses')) a2+=`<g fill="rgba(255,255,255,.25)" stroke="${ink}" stroke-width="3"><circle cx="54" cy="76" r="11"/><circle cx="86" cy="76" r="11"/></g><path d="M65 76 h10" stroke="${ink}" stroke-width="3"/>`;
+  if(acc.includes('mustache')) a2+=`<path d="M56 88 Q63 82 70 87 Q77 82 84 88 Q77 92 70 89 Q63 92 56 88Z" fill="${hr}" stroke="${ink}" stroke-width="2.5"/>`;
+  if(acc.includes('flower')) a2+=`<g transform="translate(102 34)"><circle r="6" cx="0" cy="-7" fill="#FF9EB5" stroke="${ink}" stroke-width="2"/><circle r="6" cx="7" cy="0" fill="#FF9EB5" stroke="${ink}" stroke-width="2"/><circle r="6" cx="0" cy="7" fill="#FF9EB5" stroke="${ink}" stroke-width="2"/><circle r="6" cx="-7" cy="0" fill="#FF9EB5" stroke="${ink}" stroke-width="2"/><circle r="4" fill="#FFD166" stroke="${ink}" stroke-width="2"/></g>`;
+  if(acc.includes('chef')) a2+=`<path d="M40 34 Q30 10 50 10 Q58 -4 72 6 Q88 -4 94 12 Q112 12 100 34 Z" fill="#fff" ${S2}/><rect x="40" y="28" width="60" height="12" rx="4" fill="#fff" ${S2}/>`;
+  if(acc.includes('tie')) a1+=`<path d="M70 118 l-6 8 l6 22 l6 -22 z" fill="#E14B5A" stroke="${ink}" stroke-width="2.5"/>`;
+  if(acc.includes('apron')) a1+=`<path d="M54 124 h32 v28 q-16 6 -32 0z" fill="#fff" stroke="${ink}" stroke-width="2.5"/><circle cx="70" cy="136" r="4" fill="#FF9EB5"/>`;
+  return `<svg viewBox="0 0 140 182" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="70" cy="176" rx="36" ry="6" fill="rgba(59,47,74,.18)"/>
+  <rect x="55" y="148" width="12" height="26" rx="6" fill="#4A4060" ${S2}/><rect x="73" y="148" width="12" height="26" rx="6" fill="#4A4060" ${S2}/>
+  <path d="M40 156 Q38 114 70 112 Q102 114 100 156 Z" fill="${sh}" ${S2}/>
+  ${a1}
+  <ellipse cx="38" cy="136" rx="8" ry="15" fill="${sh}" ${S2} transform="rotate(18 38 136)"/><circle cx="34" cy="150" r="7" fill="${sk}" ${S2}/>
+  <ellipse cx="102" cy="136" rx="8" ry="15" fill="${sh}" ${S2} transform="rotate(-18 102 136)"/><circle cx="106" cy="150" r="7" fill="${sk}" ${S2}/>
+  ${back}
+  <circle cx="70" cy="66" r="46" fill="${sk}" ${S2}/>
+  <ellipse cx="44" cy="90" rx="7" ry="4.5" fill="#FF9EB5" opacity=".6"/><ellipse cx="96" cy="90" rx="7" ry="4.5" fill="#FF9EB5" opacity=".6"/>
+  ${eyes}${brows}${mouth}${front}${a2}${extra}
+  </svg>`;
+}
+
+/* ===================== HUD ===================== */
+function renderHud(){
+  const h=$('#hud'); const d=DAYS[S.day];
+  const hearts='♥'.repeat(Math.max(0,S.rep))+'<i>'+'♥'.repeat(Math.max(0,5-S.rep))+'</i>';
+  h.innerHTML=`<div class="logo"><div class="logo-badge">≡</div><div>Kế Toán Chibi<small>${S.screen==='title'?'Văn phòng dịch vụ kế toán':esc(d.co)+' · '+esc(d.theme)}</small></div></div>
+   ${S.screen!=='title'?`<span class="chip"><span class="coin">₫</span>${fmt(S.coins)} xu</span><span class="chip hearts" title="Uy tín văn phòng">${hearts}</span>`:''}
+   <button class="btn sm" id="bAcc">Hệ thống tài khoản</button>
+   <button class="btn sm" id="bSnd" aria-pressed="${S.sound}">${S.sound?'Âm thanh: bật':'Âm thanh: tắt'}</button>
+   ${S.screen!=='title'?`<button class="btn sm" id="bHome">Sảnh chính</button>`:''}`;
+  $('#bAcc').onclick=()=>{sfx.click();showAccounts()};
+  $('#bSnd').onclick=()=>{S.sound=!S.sound;renderHud();sfx.click()};
+  const bh=$('#bHome'); if(bh) bh.onclick=()=>{sfx.click();go('title')};
+}
+
+/* ===================== MÀN HÌNH ===================== */
+function go(scr){S.screen=scr;render();window.scrollTo({top:0,behavior:'smooth'})}
+function render(){
+  renderHud();
+  ({title:renderTitle,work:renderWork,recon:renderRecon,summary:renderSummary,end:renderEnd})[S.screen]();
+}
+
+function renderTitle(){
+  const sc=$('#screen');
+  const lineup=['tung','lan','mai','bao','khoa'].map((k,i)=>chibi(CAST[k],i===2?'happy':'idle')).join('');
+  sc.innerHTML=`<section class="title-card">
+    <div class="title-art"><div class="win"><div class="cloud"></div></div><div class="clock" style="--hr:280deg"><i class="h"></i><i class="m"></i></div>
+      <div class="shelf">${shelfHtml()}</div><div class="lineup">${lineup}</div></div>
+    <div class="title-body">
+      <h1>Văn Phòng <span>Kế Toán</span> Chibi</h1>
+      <p>Bạn là kế toán viên mới của một văn phòng dịch vụ kế toán. Khách hàng mang chứng từ tới quầy, bạn đọc chứng từ, định khoản Nợ/Có theo hệ thống tài khoản Thông tư 200, rồi cuối ngày đối chiếu sổ với ngân hàng.</p>
+      <ul class="steps">
+        <li><b class="n">1</b><span><b>Đọc chứng từ</b>: hóa đơn GTGT, phiếu thu, phiếu chi, giấy báo Nợ/Có, bảng lương…</span></li>
+        <li><b class="n">2</b><span><b>Định khoản</b>: chọn tài khoản và số tiền cho từng dòng Nợ, Có. Cân phải thăng bằng mới ghi sổ được.</span></li>
+        <li><b class="n">3</b><span><b>Đối chiếu sổ sách</b>: tìm khoản chênh lệch giữa sổ và sao kê, ghi bút toán điều chỉnh.</span></li>
+      </ul>
+      <div class="field"><label for="nm"><b>Tên nhân viên</b></label><input type="text" id="nm" maxlength="20" value="${esc(S.name)}">
+        <label class="toggle"><input type="checkbox" id="rx" ${S.relax?'checked':''}> Chế độ thư giãn (khách không hết kiên nhẫn)</label></div>
+      <div class="days">${DAYS.map((d,i)=>`<button class="daybtn" data-d="${i}" ${i+1>PROG.unlocked?'disabled':''}>
+        <small>Ngày ${i+1} · ${d.tx.length} khách</small><b>${esc(d.co)}</b><small>${esc(d.tag)}</small>
+        <span class="st">${'★'.repeat(PROG.stars[i]||0)}${'☆'.repeat(3-(PROG.stars[i]||0))}</span></button>`).join('')}</div>
+    </div></section>`;
+  $('#nm').oninput=e=>{S.name=e.target.value.trim()||'Bạn'};
+  $('#rx').onchange=e=>{S.relax=e.target.checked};
+  sc.querySelectorAll('.daybtn').forEach(b=>b.onclick=()=>{sfx.click();startDay(+b.dataset.d)});
+}
+function shelfHtml(){
+  const cols=['#FF9EB5','#7FD8BE','#FFD166','#A8D8FF','#C9B6F2','#FFB067','#7FD8BE'];
+  const row=(o)=>`<div class="row">${cols.map((c,i)=>`<span style="background:${cols[(i+o)%cols.length]};height:${30+((i*7+o*5)%14)}px"></span>`).join('')}</div>`;
+  return row(0)+row(3);
+}
+
+function startDay(d){
+  S.day=d;S.idx=0;S.results=[];S.dayCoins=0;S.rep=5;S.recon={step:0,pick:null};
+  const D=DAYS[d];
+  S.screen='work'; renderHud(); $('#screen').innerHTML='';
+  modal(`<span class="banner info">Ngày ${d+1}</span><h2>${esc(D.co)}</h2><p>${esc(D.intro)}</p>
+    <p style="color:var(--ink-soft);font-size:14px">${D.tx.length} khách đang xếp hàng. Định khoản đúng ngay lần đầu được 100 xu cộng thưởng nhanh tay. Lần thử thứ hai được 50 xu. Mỗi gợi ý tốn 20 xu.</p>`,
+    [['Mở cửa đón khách','pri',()=>{closeModal();loadCustomer()}]]);
+}
+
+function curTx(){return DAYS[S.day].tx[S.idx]}
+function loadCustomer(){
+  S.rows=[{s:'N',a:'',v:''},{s:'C',a:'',v:''}];S.attempts=0;S.hints=0;S.pat=1;S.locked=false;S.marks=null;
+  S.screen='work';render();
+  const c=$('#cust'); c.classList.add('enter');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove('enter')));
+  setTimeout(()=>sfx.bell(),350);
+  typeText($('#say'),curTx().say);
+}
+let typeTimer=null;
+function typeText(el,txt){
+  clearInterval(typeTimer); if(!el) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=txt;return}
+  let i=0; el.textContent=''; el.classList.add('typing');
+  typeTimer=setInterval(()=>{i+=2;el.textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(typeTimer);el.classList.remove('typing')}},18);
+}
+
+function moodNow(){return S.pat<.15?'angry':S.pat<.38?'worried':'idle'}
+
+function renderWork(){
+  const D=DAYS[S.day],t=curTx(),c=CAST[t.c],doc=DOC[t.d];
+  const q=D.tx.map((_,i)=>{const r=S.results[i];return `<i class="${i===S.idx&&!r?'now':r===2?'done':r===1?'half':r===0?'fail':''}"></i>`}).join('');
+  const sc=$('#screen');
+  sc.innerHTML=`<div class="work">
+   <section class="stage">
+    <div class="scene">
+      <div class="win"><div class="cloud"></div></div>
+      <div class="clock" style="--hr:${300+S.idx*24}deg"><i class="h"></i><i class="m"></i></div>
+      <div class="shelf">${shelfHtml()}</div>
+      <div class="plant"></div>
+      <div class="pat" ${S.relax?'hidden':''}><span>Kiên nhẫn</span><span class="bar"><i id="patbar" style="width:${S.pat*100}%"></i></span></div>
+      <div class="queue" title="Hàng chờ">${q}</div>
+      <div class="cust" id="cust">${chibi(c,S.locked&&S.lastOk?'happy':moodNow())}</div>
+      <div class="counter"><div class="bell"></div><div class="nameplate">Quầy định khoản · ${esc(S.name)}</div><div class="me">${chibi(ME,'idle')}</div></div>
+    </div>
+    <div class="dialog"><span class="nametag">${esc(c.name)} <small>· ${esc(c.role)}</small></span><p id="say">${esc(t.say)}</p></div>
+   </section>
+   <section class="desk">
+    <article class="doc" id="doc">
+      <div class="doc-head"><div><b>${esc(D.co)}</b>${esc(doc[1])}</div><div class="no">Số: ${esc(t.no)}<br>Ngày ${esc(t.dt)}/2026</div></div>
+      <h3>${doc[0]}</h3>
+      <p class="sub">Liên 2 · Giao kế toán</p>
+      <p class="desc">${esc(t.desc)}</p>
+      <table class="figs">${t.figs.map(f=>`<tr class="${f[2]?'tot':''}"><td>${esc(f[0])}</td><td>${fmt(f[1])} đ</td></tr>`).join('')}</table>
+      <div class="signs"><span>Người lập<em>${esc(c.name)}</em></span><span>Kế toán<em>${S.locked?esc(S.name):'&nbsp;'}</em></span><span>Thủ trưởng<em>đã ký</em></span></div>
+      ${S.locked?`<div class="stamp">ĐÃ<br>GHI SỔ</div>`:''}
+    </article>
+    <section class="journal">
+      <div class="j-head"><div><h3>Định khoản</h3><p>Dòng Nợ ghi trước, dòng Có thụt vào trong.</p></div><div class="scale" id="scale"></div></div>
+      <div class="rows" id="rows"></div>
+      <div class="j-add"><button class="btn sm" id="addN" style="background:var(--sky)">+ Dòng Nợ</button><button class="btn sm pink" id="addC">+ Dòng Có</button></div>
+      <div class="j-tot"><div>Tổng phát sinh Nợ<b id="tN">0</b></div><div>Tổng phát sinh Có<b id="tC">0</b></div></div>
+      <div class="j-act"><button class="btn sun" id="bHint" ${S.hints>=2||S.locked?'disabled':''}>Gợi ý (−20 xu)</button><button class="btn pri" id="bPost" ${S.locked?'disabled':''}>Ghi sổ</button></div>
+      <div class="hintbox" id="hint">${hintText()}</div>
+    </section>
+   </section></div>`;
+  renderRows();
+  $('#addN').onclick=()=>{if(S.locked)return;sfx.click();S.rows.push({s:'N',a:'',v:''});S.marks=null;renderRows()};
+  $('#addC').onclick=()=>{if(S.locked)return;sfx.click();S.rows.push({s:'C',a:'',v:''});S.marks=null;renderRows()};
+  $('#bHint').onclick=useHint; $('#bPost').onclick=post;
+}
+
+function accOptions(sel){
+  let h='<option value="">— Chọn tài khoản —</option>';
+  for(let l=1;l<=9;l++){h+=`<optgroup label="${LOAI[l]}">`+ACC.filter(a=>a[2]===l).map(a=>`<option value="${a[0]}" ${a[0]===sel?'selected':''}>${a[0]} · ${a[1]}</option>`).join('')+'</optgroup>'}
+  return h;
+}
+function amtList(t){const s=new Set(t.figs.map(f=>Math.round(f[1])));(t.extra||[]).forEach(v=>s.add(Math.round(v)));return [...s].sort((a,b)=>b-a)}
+function renderRows(){
+  const t=curTx(),box=$('#rows'); if(!box) return;
+  // Nợ trước, Có sau
+  S.rows.sort((a,b)=>(a.s===b.s?0:a.s==='N'?-1:1));
+  const amts=amtList(t);
+  box.innerHTML=S.rows.map((r,i)=>{
+    const m=S.marks?S.marks[i]:null;
+    const cls=m==='ok'?'ok':m==='bad'?'bad':m==='amt'?'amtbad':'';
+    return `<div class="jrow ${r.s} ${cls}">
+      ${m?`<span class="mark" style="color:${m==='ok'?'var(--ok)':m==='amt'?'var(--sun-d)':'var(--bad)'}">${m==='ok'?'✓':m==='amt'?'≈':'✗'}</span>`:''}
+      <button class="side" data-i="${i}" title="Đổi Nợ/Có" ${S.locked?'disabled':''}>${r.s==='N'?'Nợ':'Có'}</button>
+      <select class="acc" data-i="${i}" aria-label="Tài khoản" ${S.locked?'disabled':''}>${accOptions(r.a)}</select>
+      <select class="amt" data-i="${i}" aria-label="Số tiền" ${S.locked?'disabled':''}><option value="">— Số tiền —</option>${amts.map(v=>`<option value="${v}" ${String(v)===String(r.v)?'selected':''}>${fmt(v)}</option>`).join('')}</select>
+      <button class="x" data-i="${i}" aria-label="Xóa dòng" ${S.locked?'disabled':''}>×</button></div>`}).join('');
+  box.querySelectorAll('.side').forEach(b=>b.onclick=()=>{const r=S.rows[b.dataset.i];r.s=r.s==='N'?'C':'N';S.marks=null;sfx.click();renderRows()});
+  box.querySelectorAll('select.acc').forEach(s=>s.onchange=()=>{S.rows[s.dataset.i].a=s.value;S.marks=null;sfx.click();renderRows()});
+  box.querySelectorAll('select.amt').forEach(s=>s.onchange=()=>{S.rows[s.dataset.i].v=s.value;S.marks=null;sfx.click();renderRows()});
+  box.querySelectorAll('.x').forEach(b=>b.onclick=()=>{if(S.rows.length<=1)return;S.rows.splice(+b.dataset.i,1);S.marks=null;sfx.click();renderRows()});
+  updTotals();
+}
+function totals(){let n=0,c=0;S.rows.forEach(r=>{const v=+r.v||0;if(r.s==='N')n+=v;else c+=v});return{n:Math.round(n),c:Math.round(c)}}
+function updTotals(){
+  const {n,c}=totals(); $('#tN').textContent=fmt(n)+' đ'; $('#tC').textContent=fmt(c)+' đ';
+  const mx=Math.max(n,c,1),tilt=Math.max(-14,Math.min(14,(c-n)/mx*14));
+  const eq=n===c&&n>0;
+  $('#scale').innerHTML=`<svg viewBox="0 0 96 66" role="img" aria-label="${eq?'Nợ bằng Có':'Chưa cân'}">
+    <path d="M48 20 V58 M34 60 H62" stroke="#3B2F4A" stroke-width="3" stroke-linecap="round"/>
+    <g class="beam" style="transform:rotate(${tilt}deg)">
+      <path d="M10 20 H86" stroke="#3B2F4A" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M10 20 L2 36 H18 Z" fill="#A8D8FF" stroke="#3B2F4A" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M86 20 L78 36 H94 Z" fill="#FF9EB5" stroke="#3B2F4A" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="10" y="48" text-anchor="middle" font-size="10" font-weight="800" fill="#3B2F4A">Nợ</text>
+      <text x="86" y="48" text-anchor="middle" font-size="10" font-weight="800" fill="#3B2F4A">Có</text>
+    </g>
+    <circle cx="48" cy="18" r="6" fill="${eq?'#7FD8BE':'#FFD166'}" stroke="#3B2F4A" stroke-width="2.5"/></svg>`;
+}
+
+function hintText(){
+  const t=curTx();if(!S.hints)return'';
+  const nN=t.ans.filter(a=>a[0]==='N').length,nC=t.ans.length-nN;
+  let h=`<b>Gợi ý 1:</b> Bút toán có ${nN} dòng Nợ và ${nC} dòng Có.`;
+  if(S.hints>=2)h+=`<br><b>Gợi ý 2:</b> Bên Nợ dùng TK ${t.ans.filter(a=>a[0]==='N').map(a=>a[1]).join(', ')}. Bên Có tự tìm nhé!`;
+  return h;
+}
+function useHint(){
+  if(S.hints>=2||S.locked)return; S.hints++; S.coins=Math.max(0,S.coins-20); S.dayCoins-=20; sfx.click();
+  $('#hint').innerHTML=hintText(); $('#bHint').disabled=S.hints>=2; renderHud();
+}
+
+function agg(list){const m={};list.forEach(([s,a,v])=>{if(!a)return;const k=s+a;m[k]=(m[k]||0)+(+v||0)});return m}
+function post(){
+  if(S.locked)return;
+  const t=curTx();
+  if(S.rows.some(r=>!r.a||!r.v)){toast('Mỗi dòng cần đủ tài khoản và số tiền.');return}
+  const {n,c}=totals();
+  if(n!==c){toast('Tổng Nợ phải bằng tổng Có. Đó là nguyên tắc ghi sổ kép!');sfx.bad();$('#scale').classList.add('shake');setTimeout(()=>$('#scale')&&$('#scale').classList.remove('shake'),700);return}
+  const A=agg(t.ans),U=agg(S.rows.map(r=>[r.s,r.a,r.v]));
+  const keys=new Set([...Object.keys(A),...Object.keys(U)]);
+  let ok=true; keys.forEach(k=>{if(Math.round(A[k]||0)!==Math.round(U[k]||0))ok=false});
+  if(ok){finish(S.attempts===0?2:1);return}
+  S.attempts++;
+  S.marks=S.rows.map(r=>{const k=r.s+r.a;if(!(k in A))return'bad';return Math.round(U[k])===Math.round(A[k])?'ok':'amt'});
+  renderRows(); sfx.bad();
+  setMood('worried');
+  if(S.attempts>=2){finish(0);return}
+  const missing=Object.keys(A).filter(k=>!(k in U)).length;
+  toast(`Chưa đúng. ✗ là sai tài khoản hoặc sai bên, ≈ là sai số tiền${missing?`, còn thiếu ${missing} tài khoản`:''}. Còn 1 lần thử!`);
+}
+function setMood(m){const c=$('#cust');if(c)c.innerHTML=chibi(CAST[curTx().c],m)}
+
+function entryHtml(e){return `<div class="entry">${e.map(([s,a,v])=>`<div class="${s==='C'?'c':''}"><span>${s==='N'?'Nợ':'Có'} TK ${a} · ${esc(ACCN[a])}</span><span>${fmt(v)}</span></div>`).join('')}</div>`}
+
+function finish(res,timeout){
+  const t=curTx(),c=CAST[t.c];
+  S.locked=true;S.lastOk=res>0;S.results[S.idx]=res;
+  let gain=0;
+  if(res===2) gain=100+(S.relax?30:Math.round(50*S.pat));
+  if(res===1) gain=50;
+  if(res===0) S.rep=Math.max(0,S.rep-1);
+  S.coins+=gain;S.dayCoins+=gain;
+  render();
+  setMood(res>0?'happy':'angry');
+  $('#say').textContent=res===2?'Tuyệt quá! Nhanh gọn, chính xác. Cảm ơn em nhiều nha!':res===1?'Ổn rồi, cảm ơn em. Lần sau cẩn thận hơn chút nha!':timeout?'Chờ lâu quá… thôi để mai tôi quay lại vậy.':'Hình như chưa đúng lắm… em xem lại đáp án giúp tôi nhé.';
+  if(res>0){sfx.ok();sfx.stamp();coinBurst(gain)}else sfx.bad();
+  setTimeout(()=>{
+    modal(`<span class="banner ${res?'ok':'bad'}">${res===2?'Chính xác ngay lần đầu':res===1?'Đúng ở lần thử thứ hai':timeout?'Khách đã bỏ về':'Chưa chính xác'}</span>
+      <h2>${res?`+${gain} xu`:'Cùng xem đáp án nhé'}</h2>
+      <p style="color:var(--ink-soft);font-size:14px">${esc(DOC[t.d][0])} số ${esc(t.no)} · ${esc(c.name)}</p>
+      ${entryHtml(t.ans)}<div class="why">${t.why}</div>`,
+      [[S.idx+1<DAYS[S.day].tx.length?'Mời khách tiếp theo':'Đối chiếu sổ cuối ngày','pri',next]]);
+  },res>0?900:500);
+}
+function next(){
+  closeModal();
+  const c=$('#cust'); if(c) c.classList.add('leave');
+  setTimeout(()=>{S.idx++; if(S.idx<DAYS[S.day].tx.length) loadCustomer(); else {S.recon={step:0,pick:null};go('recon')}},550);
+}
+
+function coinBurst(g){
+  const sc=document.querySelector('.scene'); if(!sc) return;
+  for(let i=0;i<10;i++){const d=document.createElement('div');d.className='fx coinfx';d.style.left='50%';d.style.top='45%';
+    d.style.setProperty('--dx',(Math.random()*240-120)+'px');d.style.setProperty('--dy',(Math.random()*-140-20)+'px');d.style.animationDelay=(i*30)+'ms';sc.appendChild(d);setTimeout(()=>d.remove(),1400)}
+  const p=document.createElement('div');p.className='fx pop-txt';p.textContent='+'+g;p.style.left='calc(50% + 60px)';p.style.top='30%';sc.appendChild(p);setTimeout(()=>p.remove(),1300);
+}
+
+/* ===================== ĐỐI CHIẾU ===================== */
+function renderRecon(){
+  const D=DAYS[S.day],R=D.recon,st=S.recon;
+  let b=R.open,k=R.open;
+  const bookRows=R.book.map(r=>{b+=r[2];return `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td class="n ${r[2]<0?'neg':''}">${r[2]>0?'+':''}${fmt(r[2])}</td></tr>`}).join('');
+  const bankRows=R.bank.map((r,i)=>{k+=r[2];const cls=st.step>0&&i===R.extra?'found':st.wrong===i?'hit':'';return `<tr class="${st.step===0?'pick':''} ${cls}" data-i="${i}" ${st.step===0?'tabindex="0"':''}><td>${r[0]}</td><td>${esc(r[1])}</td><td class="n ${r[2]<0?'neg':''}">${r[2]>0?'+':''}${fmt(r[2])}</td></tr>`}).join('');
+  const diff=k-b;
+  $('#screen').innerHTML=`<section class="panel">
+    <span class="banner info">Cuối ngày ${S.day+1}</span>
+    <h2>Đối chiếu sổ sách</h2>
+    <p class="lead">${st.step===0?'Số dư trên sổ kế toán không khớp với sao kê ngân hàng. Bấm vào dòng sao kê mà sổ chưa ghi nhận.':st.step===1?'Tìm ra rồi! Giờ chọn bút toán điều chỉnh để ghi bổ sung vào sổ.':'Sổ đã khớp với sao kê.'}</p>
+    <div class="two">
+      <div class="ledger book"><h4><span>${esc(R.bookT)}</span><span>${esc(D.co)}</span></h4><div class="scroll"><table>
+        <tr class="bal"><td></td><td>Số dư đầu kỳ</td><td class="n">${fmt(R.open)}</td></tr>${bookRows}
+        ${st.step===2?`<tr class="found"><td>${R.bank[R.extra][0]}</td><td>Ghi bổ sung</td><td class="n ${R.bank[R.extra][2]<0?'neg':''}">${R.bank[R.extra][2]>0?'+':''}${fmt(R.bank[R.extra][2])}</td></tr>`:''}
+        <tr class="bal"><td></td><td>Số dư cuối kỳ</td><td class="n">${fmt(st.step===2?k:b)}</td></tr></table></div></div>
+      <div class="ledger bank"><h4><span>${esc(R.bankT)}</span><span>VND</span></h4><div class="scroll"><table>
+        <tr class="bal"><td></td><td>Số dư đầu kỳ</td><td class="n">${fmt(R.open)}</td></tr>${bankRows}
+        <tr class="bal"><td></td><td>Số dư cuối kỳ</td><td class="n">${fmt(k)}</td></tr></table></div></div>
+    </div>
+    <div class="diffbar"><span class="chip">Chênh lệch: <span class="${st.step===2?'':'neg'}">${fmt(st.step===2?0:diff)} đ</span></span>${st.step===2?'<span class="chip" style="background:var(--mint)">Đã khớp ✓</span>':''}</div>
+    ${st.step===1?`<div class="opts">${R.opts.map((o,i)=>`<button class="opt ${st.optWrong===i?'bad':''}" data-o="${i}">${esc(o.t)}</button>`).join('')}</div>`:''}
+    ${st.step===2?`<div class="why" style="margin-top:14px">${R.why}</div><div class="row-btns" style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn pri" id="toSum">Xem bảng cân đối số phát sinh</button></div>`:''}
+  </section>`;
+  document.querySelectorAll('tr.pick').forEach(tr=>{const f=()=>{const i=+tr.dataset.i;if(i===R.extra){sfx.ok();st.step=1;st.wrong=null}else{sfx.bad();st.wrong=i;st.miss=(st.miss||0)+1;toast('Dòng này đã có trong sổ rồi. Tìm dòng chưa ghi nhé!')}renderRecon()};tr.onclick=f;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=R.opts[+b.dataset.o];if(o.ok){sfx.ok();st.step=2;const g=Math.max(40,100-20*(st.miss||0));st.gain=g;S.coins+=g;S.dayCoins+=g;renderHud();toast(`Sổ đã khớp! +${g} xu`)}else{sfx.bad();st.optWrong=+b.dataset.o;st.miss=(st.miss||0)+1;toast('Chưa đúng. Nghĩ xem tiền gửi tăng hay giảm, và đối ứng là gì?')}renderRecon()});
+  const ts=$('#toSum'); if(ts) ts.onclick=()=>{sfx.click();go('summary')};
+}
+
+/* ===================== TỔNG KẾT NGÀY ===================== */
+function dayStars(){
+  const D=DAYS[S.day],max=D.tx.length*150+100;
+  const r=S.dayCoins/max; const fails=S.results.filter(x=>x===0).length;
+  let s=r>=.75?3:r>=.5?2:1; if(fails>=3)s=Math.min(s,1); return s;
+}
+function renderSummary(){
+  const D=DAYS[S.day];
+  const all=[];D.tx.forEach(t=>all.push(...t.ans));const fix=D.recon.opts.find(o=>o.ok).e;all.push(...fix);
+  const m={};all.forEach(([s,a,v])=>{m[a]=m[a]||{N:0,C:0};m[a][s]+=v});
+  const accs=Object.keys(m).sort((a,b)=>a.localeCompare(b));
+  let tn=0,tc=0;accs.forEach(a=>{tn+=m[a].N;tc+=m[a].C});
+  const stars=dayStars();
+  if(stars>(PROG.stars[S.day]||0))PROG.stars[S.day]=stars;
+  if(S.day+2>PROG.unlocked)PROG.unlocked=Math.min(DAYS.length,S.day+2);
+  saveProg();
+  const last=S.day===DAYS.length-1;
+  $('#screen').innerHTML=`<section class="panel">
+    <span class="banner ok">Hết ca ngày ${S.day+1}</span><h2>${esc(D.co)} · Tổng kết</h2>
+    <div class="sumgrid">
+      <div style="min-width:0"><h3 style="font-family:var(--f-display);margin:6px 0">Bảng cân đối số phát sinh trong ngày</h3>
+        <div style="overflow-x:auto"><table class="bcd"><tr><th>Số hiệu TK</th><th>Tên tài khoản</th><th class="n">Phát sinh Nợ</th><th class="n">Phát sinh Có</th></tr>
+        ${accs.map(a=>`<tr><td><b>${a}</b></td><td>${esc(ACCN[a])}</td><td class="n">${m[a].N?fmt(m[a].N):''}</td><td class="n">${m[a].C?fmt(m[a].C):''}</td></tr>`).join('')}
+        <tr class="tot"><td colspan="2">Cộng</td><td class="n">${fmt(tn)}</td><td class="n">${fmt(tc)}</td></tr></table></div>
+        <p style="font-weight:800;color:var(--ok)">${tn===tc?'Tổng phát sinh Nợ = Tổng phát sinh Có. Sổ cân! ✓':''}</p></div>
+      <div style="min-width:0">
+        <div class="stars" aria-label="${stars} trên 3 sao">${'★'.repeat(stars)}<i>${'★'.repeat(3-stars)}</i></div>
+        <p><b>${fmt(S.dayCoins)} xu</b> kiếm được hôm nay · Uy tín ${S.rep}/5</p>
+        <ul class="reslist">${D.tx.map((t,i)=>{const r=S.results[i];return `<li><span class="dot" style="background:${r===2?'var(--mint)':r===1?'var(--sun)':'var(--pink)'}"></span><span>${esc(CAST[t.c].name)} · ${esc(DOC[t.d][0].toLowerCase())}</span></li>`}).join('')}
+          <li><span class="dot" style="background:var(--mint)"></span><span>Đối chiếu ngân hàng · +${S.recon.gain||0} xu</span></li></ul>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="again">Làm lại ngày này</button>
+          <button class="btn pri" id="nextDay">${last?'Nhận chứng nhận':'Sang ngày '+(S.day+2)}</button></div>
+      </div></div></section>`;
+  $('#again').onclick=()=>{sfx.click();S.coins-=S.dayCoins;startDay(S.day)};
+  $('#nextDay').onclick=()=>{sfx.click();last?go('end'):startDay(S.day+1)};
+}
+function renderEnd(){
+  const tot=PROG.stars.reduce((a,b)=>a+(b||0),0);
+  const rank=tot>=9?'Kế toán trưởng':tot>=7?'Kế toán tổng hợp':tot>=5?'Kế toán viên chính':'Kế toán viên tập sự';
+  $('#screen').innerHTML=`<section class="panel"><div class="cert">
+    <div style="display:flex;justify-content:center;gap:0">${['mai','tung','bao'].map(k=>`<div style="width:110px">${chibi(CAST[k],'happy')}</div>`).join('')}</div>
+    <p style="margin:0;color:var(--ink-soft);font-weight:800;letter-spacing:.12em">GIẤY CHỨNG NHẬN</p>
+    <h2>${esc(S.name)}</h2><p>đã hoàn thành ba ngày làm việc tại Văn phòng Kế toán Chibi và được công nhận danh hiệu</p>
+    <div class="rank">${rank}</div>
+    <div class="stars">${'★'.repeat(tot)}<i>${'★'.repeat(9-tot)}</i></div>
+    <p><b>${fmt(S.coins)} xu</b> tích lũy</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn pri" id="home">Về sảnh chính</button></div>
+  </div></section>`;
+  sfx.ok(); $('#home').onclick=()=>go('title');
+}
+
+/* ===================== MODAL / TOAST ===================== */
+function modal(html,btns){
+  const m=$('#modal');m.hidden=false;S.paused=true;
+  m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}<div class="row-btns">${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-b="${i}">${b[0]}</button>`).join('')}</div></div>`;
+  m.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>{sfx.click();btns[+el.dataset.b][2]()});
+  const f=m.querySelector('[data-b]');f&&f.focus();
+}
+function closeModal(){$('#modal').hidden=true;S.paused=false}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&S.modalClosable){closeModal();S.modalClosable=false}});
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3200)}
+
+function showAccounts(){
+  S.modalClosable=true;
+  const groups=[1,2,3,4,5,6,7,8,9].map(l=>`<div class="accgrp"><h4>${LOAI[l]}<small>${LOAI_RULE[l]}</small></h4>${ACC.filter(a=>a[2]===l).map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div>`).join('');
+  modal(`<h2>Hệ thống tài khoản</h2><p style="color:var(--ink-soft);font-size:14px">Rút gọn từ Thông tư 200/2014/TT-BTC, chỉ gồm các tài khoản dùng trong game.</p>
+    <div class="rules"><div><b>Tài sản & Chi phí</b><br>Tăng ghi Nợ, giảm ghi Có</div><div><b>Nguồn vốn & Doanh thu</b><br>Tăng ghi Có, giảm ghi Nợ</div><div><b>Ghi sổ kép</b><br>Tổng Nợ luôn bằng tổng Có</div><div><b>Thuế GTGT</b><br>Mua vào: Nợ 133 · Bán ra: Có 3331</div></div>
+    <div class="accgrid">${groups}</div>`,[['Đóng','pri',()=>{closeModal();S.modalClosable=false}]]);
+  $('#modal .sheet').style.width='min(900px,100%)';
+}
+
+/* ===================== VÒNG LẶP KIÊN NHẪN ===================== */
+const PATIENCE_MS=150000; let lastT=performance.now(), lastMood='';
+setInterval(()=>{
+  const now=performance.now(),dt=now-lastT;lastT=now;
+  if(S.screen!=='work'||S.paused||S.locked||S.relax||document.hidden) return;
+  S.pat=Math.max(0,S.pat-dt/PATIENCE_MS);
+  const b=$('#patbar'); if(b){b.style.width=(S.pat*100)+'%';b.style.background=S.pat<.15?'var(--bad)':S.pat<.38?'var(--sun)':'var(--mint)'}
+  const md=moodNow(); if(md!==lastMood){lastMood=md;setMood(md)}
+  if(S.pat<=0){finish(0,true)}
+},250);
+
+/* ===================== KHỞI ĐỘNG ===================== */
+function start(data){
+  if(data&&data.S){Object.assign(S,data.S);S.paused=false;}
+  if(data&&data.PROG)PROG=data.PROG;
+  if(S.screen==='work'&&S.locked){S.screen='title'}
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>({S:JSON.parse(JSON.stringify(S)),PROG}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body>
+</html>
